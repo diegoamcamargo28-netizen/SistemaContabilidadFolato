@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Folatokfe - Inventario</title>
+    <link rel="stylesheet" href="sistemacss.css">
+    <link rel="icon" type="image/png" href="logo.png">
+</head>
+<body>
+<div class="container">
+    <header class="topbar">
+        <img class="logo-img" src="logo.png" alt="Folatokfe">
+        <div><h1>Folatokfe</h1><span class="subtitulo">Conexión Emocional</span></div>
+        <nav class="nav"><a href="sistemahtml.html">Resumen</a><a href="costos.html">Costos</a><a href="inventario.html" class="activo">Inventario</a></nav>
+        <span class="chip">Control financiero</span>
+    </header>
+
+    <div id="alerta" class="alerta" role="status"></div>
+
+    <section class="form-section">
+        <h2>Mis ingredientes</h2>
+        <p class="nota">Anota cuánto tienes de cada ingrediente y en qué unidad. Si compras más, cambia la cantidad en la tabla.</p>
+        <div class="form-grid" style="margin-bottom:18px">
+            <label>Ingrediente <input type="text" id="i-nombre" maxlength="60" placeholder="Ej: Harina de trigo"></label>
+            <label>Cantidad que tengo <input type="number" id="i-cant" min="0" step="any" placeholder="Ej: 2.5"></label>
+            <label>Unidad
+                <select id="i-unidad">
+                    <option value="g">Gramos (g)</option><option value="kg">Kilos (kg)</option>
+                    <option value="ml">Mililitros (ml)</option><option value="l">Litros (l)</option>
+                    <option value="u">Unidades</option>
+                </select>
+            </label>
+            <button type="button" id="btn-agregar">Agregar ingrediente</button>
+        </div>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Ingrediente</th><th>Cantidad que tengo</th><th>Unidad</th><th class="num">Necesita por masa</th><th class="num">Masas que alcanzan</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="tbody-inv"></tbody>
+        </table></div>
+        <div class="toolbar" style="margin:14px 0 0">
+            <button type="button" id="btn-usar" class="btn-sec">Hice una masa: descontar del inventario</button>
+        </div>
+    </section>
+
+    <section class="form-section">
+        <h2>Receta de la masa de galleta (600 g de harina)</h2>
+        <p class="nota">Escribe cuánto de cada ingrediente necesitas para una masa. Con esto el sistema calcula para cuántas masas te alcanza y te avisa cuando quedan pocas.</p>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Ingrediente</th><th>Cantidad por masa</th><th>Unidad</th><th></th></tr></thead>
+            <tbody id="tbody-rec"></tbody>
+        </table></div>
+        <div class="toolbar" style="margin:14px 0 0">
+            <button type="button" id="btn-add-rec" class="btn-sec">+ Agregar ingrediente a la receta</button>
+            <label>Avisarme si alcanzan menos de (masas) <input type="number" id="umbral" min="1" step="1"></label>
+        </div>
+    </section>
+</div>
+<script src="inventario.js"></script>
+<script src="respaldo.js"></script>
+</body>
+</html>

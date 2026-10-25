@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Folatokfe - Costos y precios</title>
+    <link rel="stylesheet" href="sistemacss.css">
+</head>
+<body>
+<div class="container">
+    <header class="topbar">
+        <div class="logo" aria-hidden="true">F</div>
+        <div><h1>Folatokfe</h1><span class="subtitulo">Galletas personalizadas</span></div>
+        <nav class="nav"><a href="sistemahtml.html">Resumen</a><a href="costos.html" class="activo">Costos</a><a href="inventario.html">Inventario</a></nav>
+        <span class="chip">Control financiero</span>
+    </header>
+
+    <div id="aviso-datos" class="alerta aviso">
+        <label style="flex-direction:row;align-items:center;gap:10px;font-size:15px">
+            <input type="checkbox" id="chk-reales"> Ya reemplacé los precios, cantidades, rendimientos y tiempos de ejemplo por los datos reales de FOLATOKFE.
+        </label>
+        <div id="aviso-txt" style="font-weight:400;font-size:14px;margin-top:6px"></div>
+    </div>
+
+    <section class="form-section">
+        <h2>Parámetros</h2>
+        <div class="form-grid">
+            
+            <label>Margen de utilidad (%) <input type="number" id="p-margen" min="0" max="95"></label>
+            <label>Galletas que vendes al mes (suma de los 3 tipos) <input type="number" id="p-ventas" readonly></label>
+            
+            <label>Valor de la hora de trabajo ($) <input type="number" id="p-hora" min="0"></label>
+            <label>El margen se calcula sobre <select id="p-modo"><option value="precio">El precio de venta</option><option value="costo">El costo</option></select></label>
+            <label>Merma / desperdicio (%) <input type="number" id="p-merma" min="0" max="50" step="any"></label>
+            <label>Tamaño al que corresponde la receta
+                <select id="p-base"><option value="5">5 cm</option><option value="6">6 cm</option><option value="7">7 cm</option><option value="8">8 cm</option></select>
+            </label>
+        </div>
+        <h3 style="margin:18px 0 8px;font-size:16px">Datos de producción por tamaño</h3>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Tamaño</th><th>Galletas vendibles que rinde una tanda</th><th>Preparación de masa (h por tanda)</th><th>Horneado (h por tanda)</th><th>Limpieza (h por tanda)</th><th>Empaque (min por galleta)</th></tr></thead>
+            <tbody id="tbody-tam"></tbody>
+        </table></div>
+        <p class="nota" style="margin-top:12px">Mano de obra de producción = (horas de masa, horneado y limpieza por tanda + minutos de empaque por galleta) × valor de la hora, incluyendo tu trabajo. Cuenta cada actividad una sola vez: la decoración va aparte, según tamaño y diseño, así que no la sumes aquí. La merma suma un % de pérdida solo a los ingredientes marcados con "Aplica merma"; el empaque no. Los costos fijos se reparten entre las galletas que vendes al mes.</p>
+    </section>
+
+    <section class="form-section">
+        <h2>Receta de una tanda de masa</h2>
+        <p class="nota">Escribe las cantidades de una tanda del tamaño base. <b>Por tanda</b>: se gasta igual en cada tanda, y esa tanda rinde más o menos galletas según el tamaño (ej. la masa con 600 g de harina). <b>Por galleta</b>: se gasta igual en cada galleta (ej. el empaque; pon la cantidad para las galletas que rinde la tanda base). <b>Por área</b>: crece con el tamaño de la galleta (cobertura, colorante). Los precios son de ejemplo; cámbialos por los tuyos.</p>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Ingrediente</th><th>Grupo</th><th>Unidad</th><th>Cantidad</th><th>Costo por unidad ($)</th><th>Escala</th><th>Aplica merma</th><th></th></tr></thead>
+            <tbody id="tbody-ing"></tbody>
+        </table></div>
+        <div class="toolbar" style="margin:14px 0 0"><button type="button" id="btn-add" class="btn-sec">+ Agregar ingrediente</button></div>
+    </section>
+
+    <section class="form-section">
+        <h2>Costos variables adicionales (por tanda de masa)</h2>
+        <p class="nota">Cambian con la producción: gas o energía del horno, domicilios, materiales extra. <b>Por área</b> crece con el tamaño; <b>Fija</b> es igual en todos.</p>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Concepto</th><th>Valor por tanda de masa ($)</th><th>Escala</th><th></th></tr></thead>
+            <tbody id="tbody-var"></tbody>
+        </table></div>
+        <div class="toolbar" style="margin:14px 0 0"><button type="button" id="btn-add-var" class="btn-sec">+ Agregar costo variable</button></div>
+    </section>
+
+    <section class="form-section">
+        <h2>Costos fijos mensuales</h2>
+        <p class="nota">Se pagan se produzca o no: arriendo, servicios, marketing, internet, contador, etc. Escribe el valor de un mes.</p>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Concepto</th><th>Valor al mes ($)</th><th></th></tr></thead>
+            <tbody id="tbody-fijo"></tbody>
+        </table></div>
+        <div class="toolbar" style="margin:14px 0 0">
+            <button type="button" id="btn-add-fijo" class="btn-sec">+ Agregar costo fijo</button>
+            <button type="button" id="btn-importar" class="btn-sec">Importar gastos del mes registrados</button>
+        </div>
+        <p class="nota" style="margin-top:12px">Importar suma los gastos del mes (el del reporte) que no tienen finalidad asignada. Si ya los anotaste arriba, no los dupliques. Las compras de ingredientes ya están en la receta: no las cuentes de nuevo aquí.</p>
+        <p class="nota destacado" id="total-fijo"></p>
+    </section>
+
+    <section class="form-section">
+        <h2>Diseño: tiempo de decoración y materiales</h2>
+        <p class="nota">Decorar una galleta toma más o menos tiempo según su tamaño y qué tan elaborado sea el diseño. Escribe los minutos por galleta de cada nivel y tamaño. El factor de materiales indica cuántas veces más relleno, cobertura y colorante gasta ese diseño frente a la receta base (1 = lo mismo). Cada tipo de galleta usa su diseño habitual, que eliges en su pestaña. Los valores iniciales son ejemplos.</p>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Nivel de diseño</th><th class="num">5 cm (min)</th><th class="num">6 cm (min)</th><th class="num">7 cm (min)</th><th class="num">8 cm (min)</th><th class="num">Factor de materiales</th></tr></thead>
+            <tbody id="tbody-dis"></tbody>
+        </table></div>
+    </section>
+
+    <section class="form-section">
+        <h2>Costos exclusivos por tipo de galleta</h2>
+        <p class="nota">Cada tipo tiene gastos propios que los otros no tienen. Elige el tipo y llena solo lo que le corresponde. <b>Por galleta</b>: se suma a cada unidad. <b>Por mes</b>: se reparte entre las galletas que vendes de ese tipo al mes. Los valores iniciales están en $0: ponles los tuyos.</p>
+        <div class="tabs" id="tabs-tipo"></div>
+        <div class="form-grid" style="margin:16px 0">
+            <label>Galletas que vendes al mes de este tipo <input type="number" id="t-ventas" min="0"></label>
+            <label>Margen de utilidad de este tipo (%) <input type="number" id="t-margen" min="0" max="95" step="any"></label>
+            <label>Diseño habitual de este tipo <select id="t-dis"></select></label>
+        </div>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Concepto</th><th>Valor ($)</th><th>Se cobra</th><th>Escala</th><th></th></tr></thead>
+            <tbody id="tbody-ex"></tbody>
+        </table></div>
+        <div class="toolbar" style="margin:14px 0 0"><button type="button" id="btn-add-ex" class="btn-sec">+ Agregar costo exclusivo</button></div>
+    </section>
+
+    <section class="form-section">
+        <h2>Ingredientes necesarios por tanda de masa según tamaño</h2>
+        <p class="nota">Cantidad que necesitas para producir una tanda de masa de cada tamaño, ya con la merma. La última fila es lo que cuesta comprarlos.</p>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Ingrediente</th><th class="num">5 cm</th><th class="num">6 cm</th><th class="num">7 cm</th><th class="num">8 cm</th></tr></thead>
+            <tbody id="tbody-cant"></tbody>
+        </table></div>
+    </section>
+
+    <section class="form-section">
+        <h2>Inversión y costo por tamaño (común a todos los tipos)</h2>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Tamaño</th><th class="num">Ingredientes y empaque</th><th class="num">Mano de obra</th><th class="num">Otros variables</th><th class="num">Costos fijos asignados</th><th class="num">Inversión total de la tanda</th><th class="num">Costo por galleta</th></tr></thead>
+            <tbody id="tbody-res"></tbody>
+        </table></div>
+    </section>
+
+    <section class="form-section">
+        <h2>Precio sugerido por tipo y tamaño</h2>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Tipo</th><th>Tamaño</th><th class="num">Costo base por galleta</th><th class="num">Costo exclusivo y de diseño</th><th class="num">Costo total por galleta</th><th class="num">Precio sugerido</th><th class="num">Utilidad por galleta</th><th class="num">Inversión de una tanda</th></tr></thead>
+            <tbody id="tbody-tipos"></tbody>
+        </table></div>
+    </section>
+
+    <section class="form-section">
+        <h2>¿De dónde sale el precio de una galleta?</h2>
+        <p class="nota">Elige un tipo y un tamaño para ver qué parte del costo viene de cada concepto. Así encuentras qué está subiendo el precio.</p>
+        <div class="form-grid" style="margin-bottom:16px">
+            <label>Tipo <select id="d-tipo"><option value="didactica">Didácticas</option><option value="corporativa">Corporativas</option><option value="emocional">Personalizadas</option></select></label>
+            <label>Tamaño <select id="d-tam"><option value="5">5 cm</option><option value="6">6 cm</option><option value="7">7 cm</option><option value="8">8 cm</option></select></label>
+            <label>Diseño <select id="d-dis"></select></label>
+        </div>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Concepto</th><th class="num">Por galleta</th><th class="num">% del costo</th></tr></thead>
+            <tbody id="tbody-desglose"></tbody>
+        </table></div>
+        <h3 style="margin:24px 0 6px;font-size:16px">¿Y si un mes vendes más o menos?</h3>
+        <p class="nota">Con el precio sugerido fijo, mira cuánto ganas o pierdes según cuántas galletas de este tipo y tamaño vendas en el mes.</p>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Galletas vendidas en el mes</th><th class="num">Ingresos</th><th class="num">Costos variables</th><th class="num">Costos fijos</th><th class="num">Ganancia del mes</th></tr></thead>
+            <tbody id="tbody-sens"></tbody>
+        </table></div>
+    </section>
+
+    <section class="form-section">
+        <h2>Cuántas galletas vender al mes para no perder</h2>
+        <p class="nota">Punto de equilibrio: cada tipo cubre la parte de los costos fijos compartidos que le toca según las galletas que vende al mes, más sus costos exclusivos por mes. Cada fila supone que el tipo vende solo ese tamaño. Por encima de esa cantidad, la empresa gana. Los costos fijos se reparten entre el total de galletas que vendes al mes, que es la suma de los tres tipos.</p>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Tipo</th><th>Tamaño</th><th class="num">Precio sugerido</th><th class="num">Costo variable por galleta</th><th class="num">Ganancia por galleta antes de fijos</th><th class="num">Costos fijos que cubre</th><th class="num">Galletas a vender al mes</th></tr></thead>
+            <tbody id="tbody-eq"></tbody>
+        </table></div>
+    </section>
+
+    <section class="form-section">
+        <h2>Resultado de caja por finalidad</h2>
+        <div class="toolbar"><label>Mes <input type="month" id="mes-rep"></label></div>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th>Finalidad</th><th class="num">Ingresos</th><th class="num">Costos y gastos</th><th class="num">Resultado de caja</th></tr></thead>
+            <tbody id="tbody-rep"></tbody>
+        </table></div>
+        <p class="nota" id="nota-rep" style="margin-top:12px"></p>
+    </section>
+</div>
+<script src="costos.js"></script>
+<script src="respaldo.js"></script>
+</body>
+</html>

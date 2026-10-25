@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Folatokfe - Sistema de Contabilidad (MVP)</title>
+    <link rel="stylesheet" href="sistemacss.css">
+</head>
+<body>
+    <div class="container">
+        <header class="topbar">
+            <div class="logo" aria-hidden="true">F</div>
+            <div>
+                <h1>Folatokfe</h1>
+                <span class="subtitulo">Galletas personalizadas</span>
+            </div>
+            <nav class="nav"><a href="sistemahtml.html" class="activo">Resumen</a><a href="costos.html">Costos</a><a href="inventario.html">Inventario</a></nav>
+            <span class="chip">Control financiero</span>
+        </header>
+
+        <section class="dashboard">
+            <div class="card">
+                <div class="icono verde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+                <div><h3>Ingresos totales</h3><p id="total-ingresos">$0</p></div>
+            </div>
+            <div class="card">
+                <div class="icono rojo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+                <div><h3>Gastos totales</h3><p id="total-gastos">$0</p></div>
+            </div>
+            <div class="card">
+                <div class="icono azul"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div>
+                <div><h3>Inversiones</h3><p id="total-inversiones">$0</p></div>
+            </div>
+            <div class="card">
+                <div class="icono ambar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+                <div><h3>Deuda proveedores</h3><p id="total-creditos">$0</p></div>
+            </div>
+            <div class="card">
+                <div class="icono naranja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                <div><h3>Utilidad neta</h3><p id="total-utilidad">$0</p></div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <h2>Registrar Nuevo Movimiento</h2>
+            <div id="mensaje" class="mensaje" role="status" hidden></div>
+            <form id="form-movimiento">
+                <div class="form-grid">
+                    <label>Tipo
+                        <select name="tipo" id="tipo" required>
+                            <option value="">Seleccione tipo...</option>
+                            <option value="ingreso">Ingreso</option>
+                            <option value="gasto">Gasto</option>
+                            <option value="inversion">Inversión</option>
+                            <option value="compra_credito">Compra a crédito</option>
+                        </select>
+                    </label>
+                    <label>Monto ($)
+                        <input type="number" name="monto" placeholder="Ej: 50000" step="0.01" min="0.01" required>
+                    </label>
+                    <label class="span-2">Concepto
+                        <input type="text" name="concepto" placeholder="Descripción" maxlength="255" required>
+                    </label>
+                    <label>Fecha
+                        <input type="date" name="fecha" id="fecha" required>
+                    </label>
+
+                    <label id="label-categoria" style="display:none;">Categoría
+                        <select name="categoria" id="grupo-categoria" disabled>
+                            <option value="">Seleccione categoría...</option>
+                            <option value="materia_prima">Materia prima</option>
+                            <option value="empaque">Empaque</option>
+                            <option value="transporte">Transporte</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </label>
+
+                    <label id="label-estado" style="display:none;">Estado
+                        <select name="estado" id="grupo-estado" disabled>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="pagado">Pagado</option>
+                        </select>
+                    </label>
+
+                    <label id="label-finalidad" style="display:none;">Finalidad
+                        <select name="finalidad" id="grupo-finalidad" disabled>
+                            <option value="">Sin asignar</option>
+                            <option value="corporativa">Corporativa</option>
+                            <option value="didactica">Didáctica</option>
+                            <option value="emocional">Personalizada</option>
+                        </select>
+                    </label>
+
+                    <button type="submit" id="btn-guardar">Guardar registro</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="form-section">
+            <h2>Historial de Movimientos</h2>
+            <div class="toolbar">
+                <label>Mes
+                    <input type="month" id="filtro-mes">
+                </label>
+                <button type="button" id="btn-todo" class="btn-sec">Ver todo</button>
+                <button type="button" id="btn-exportar" class="btn-sec">Exportar CSV</button>
+            </div>
+            <div class="tabla-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Concepto</th>
+                            <th>Categoría</th>
+                            <th>Monto</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-movimientos"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="sistemajs.js"></script>
+</body>
+</html>

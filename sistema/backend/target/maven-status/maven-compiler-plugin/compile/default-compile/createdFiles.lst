@@ -1,0 +1,3 @@
+com\folatokfe\servlet\MovimientoServlet.class
+com\folatokfe\db\DBConnection.class
+com\folatokfe\model\Movimiento.class

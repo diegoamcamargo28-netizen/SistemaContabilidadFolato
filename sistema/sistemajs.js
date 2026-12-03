@@ -10,11 +10,94 @@ const ETIQUETAS_CATEGORIA = {
     materia_prima: 'Materia prima', empaque: 'Empaque', transporte: 'Transporte', otro: 'Otro'
 };
 
+
+// ---------- Modo demostración (GitHub Pages / archivo local) ----------
+// Si la página no se abre desde el servidor local (localhost o 127.0.0.1), no hay API:
+// los movimientos se simulan y se guardan solo en este navegador, con datos de ejemplo.
+const DEMO = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const CLAVE_DEMO = 'folatokfe_demo_movimientos';
+const TIPOS_OK = ['ingreso', 'gasto', 'inversion', 'compra_credito'];
+const CATS_OK = ['materia_prima', 'empaque', 'transporte', 'otro'];
+
+function demoLeer() {
+    try {
+        const g = JSON.parse(localStorage.getItem(CLAVE_DEMO));
+        if (Array.isArray(g)) return g;
+    } catch (e) {}
+    const base = [
+        [1, 'ingreso', 210000, 'Pedido corporativo', null, '2026-10-03', 'pagado'],
+        [2, 'inversion', 350000, 'Horno nuevo', null, '2026-10-05', 'pagado'],
+        [3, 'compra_credito', 120000, 'Insumos de decoración', 'materia_prima', '2026-10-09', 'pendiente'],
+        [4, 'gasto', 28000, 'Transporte de pedidos', 'transporte', '2026-10-11', 'pagado'],
+        [5, 'gasto', 42000, 'Cajas y empaques', 'empaque', '2026-10-12', 'pagado'],
+        [6, 'gasto', 85000, 'Harina y azúcar', 'materia_prima', '2026-10-14', 'pagado'],
+        [7, 'ingreso', 96000, 'Pedido de cumpleaños', null, '2026-10-15', 'pagado'],
+        [8, 'ingreso', 135000, 'Taller didáctico escolar', null, '2026-10-18', 'pagado'],
+        [9, 'ingreso', 480000, 'Pedido corporativo', null, '2026-10-20', 'pagado']
+    ].map(([id, tipo, monto, concepto, categoria, fecha, estado]) => ({ id, tipo, monto, concepto, categoria, fecha, estado }));
+    demoGuardar(base);
+    return base;
+}
+function demoGuardar(lista) { try { localStorage.setItem(CLAVE_DEMO, JSON.stringify(lista)); } catch (e) {} }
+function demoRespuesta(cuerpo, status) {
+    return new Response(JSON.stringify(cuerpo), { status, headers: { 'Content-Type': 'application/json' } });
+}
+function demoServidor(url, opciones = {}) {
+    const metodo = (opciones.method || 'GET').toUpperCase();
+    const lista = demoLeer();
+    const id = Number(new URL(url, location.href).searchParams.get('id'));
+    if (metodo === 'GET') {
+        const orden = [...lista].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
+        return demoRespuesta(orden, 200);
+    }
+    if (metodo === 'POST') {
+        let d; try { d = JSON.parse(opciones.body); } catch (e) { return demoRespuesta({ error: 'Datos no válidos.' }, 400); }
+        const monto = Number(d.monto), concepto = String(d.concepto || '').trim();
+        if (!TIPOS_OK.includes(d.tipo)) return demoRespuesta({ error: 'Tipo de movimiento no válido.' }, 400);
+        if (!(monto > 0) || monto > 99999999.99 || Math.round(monto * 100) !== monto * 100 && Math.abs(Math.round(monto * 100) - monto * 100) > 1e-6)
+            return demoRespuesta({ error: 'El monto debe ser mayor que cero, con máximo dos decimales.' }, 400);
+        if (!concepto || concepto.length > 255) return demoRespuesta({ error: 'El concepto es obligatorio (máximo 255 caracteres).' }, 400);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || '')) return demoRespuesta({ error: 'La fecha no es válida.' }, 400);
+        const lleva = ['gasto', 'compra_credito'].includes(d.tipo);
+        if (lleva && !CATS_OK.includes(d.categoria)) return demoRespuesta({ error: 'Seleccione una categoría.' }, 400);
+        const nuevo = { id: Math.max(0, ...lista.map(m => m.id)) + 1, tipo: d.tipo, monto, concepto, fecha: d.fecha,
+            categoria: lleva ? d.categoria : null,
+            estado: d.tipo === 'compra_credito' ? (d.estado === 'pendiente' ? 'pendiente' : 'pagado') : 'pagado' };
+        if (['ingreso', 'gasto', 'compra_credito'].includes(d.tipo) && d.finalidad) nuevo.finalidad = d.finalidad;
+        lista.push(nuevo); demoGuardar(lista);
+        return demoRespuesta({ mensaje: 'Registrado correctamente' }, 201);
+    }
+    if (metodo === 'PUT') {
+        const m = lista.find(x => x.id === id && x.tipo === 'compra_credito');
+        if (!m) return demoRespuesta({ error: 'No existe una compra a crédito con ese id.' }, 404);
+        m.estado = 'pagado'; demoGuardar(lista);
+        return demoRespuesta({ mensaje: 'Compra marcada como pagada' }, 200);
+    }
+    if (metodo === 'DELETE') {
+        if (!lista.some(x => x.id === id)) return demoRespuesta({ error: 'El movimiento no existe.' }, 404);
+        demoGuardar(lista.filter(x => x.id !== id));
+        return demoRespuesta({ mensaje: 'Movimiento eliminado' }, 200);
+    }
+    return demoRespuesta({ error: 'Método no permitido.' }, 405);
+}
+async function llamarServidor(url, opciones) {
+    return DEMO ? demoServidor(url, opciones) : fetch(url, opciones);
+}
+function avisoDemo() {
+    if (!DEMO) return;
+    const a = document.createElement('div');
+    a.className = 'alerta aviso';
+    a.textContent = 'Modo demostración: los datos son de ejemplo y se guardan solo en este navegador. La versión completa corre con servidor y base de datos en el computador del negocio.';
+    const ref = document.querySelector('.dashboard');
+    if (ref) ref.before(a);
+}
+
 let movimientos = [];
 const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 const ICONO_PAPELERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
 
 document.addEventListener('DOMContentLoaded', () => {
+    avisoDemo();
     configurarFormulario();
     document.getElementById('filtro-mes').addEventListener('change', renderizar);
     document.getElementById('btn-todo').addEventListener('click', () => {
@@ -42,7 +125,7 @@ function hoy() {
 
 async function cargarDashboard() {
     try {
-        const response = await fetch(API_URL);
+        const response = await llamarServidor(API_URL);
         if (!response.ok) throw new Error(`Estado ${response.status}`);
         movimientos = await response.json();
         renderizar();
@@ -145,7 +228,7 @@ function agregarCelda(fila, valor) {
 async function llamarApi(url, opciones, okMsg, btn) {
     btn.disabled = true;
     try {
-        const response = await fetch(url, opciones);
+        const response = await llamarServidor(url, opciones);
         if (response.ok) {
             mostrarMensaje(okMsg, 'ok');
             await cargarDashboard();
@@ -233,7 +316,7 @@ function configurarFormulario() {
         data.monto = parseFloat(data.monto);
         btnGuardar.disabled = true;
         try {
-            const response = await fetch(API_URL, {
+            const response = await llamarServidor(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
